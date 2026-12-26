@@ -1,11 +1,15 @@
+![EcoliAMR-Net banner](assets/ecoliamr-net-cyberpunk-v2.png)
+
 # EcoliAMR-Net
 
 > **NOT FOR CLINICAL USE.** Research proof-of-concept only. Do not use for diagnosis, treatment, or antimicrobial stewardship decisions. Use certified susceptibility testing (CLSI/EUCAST methods).
 
 ## What this is
-A trained **PyTorch** model that predicts antimicrobial resistance (AMR) phenotypes of *Escherichia coli* across **22 antibiotics** from genome-derived features, released as **trained-model information + evaluation results only**.
+A trained **PyTorch** model that predicts antimicrobial resistance (AMR) phenotypes of *Escherichia coli* across **22 antibiotics** from genome-derived features, released as **trained model + evaluation results only**.
 
 Per the owner's decision, **source code is not published** in this repository. Raw genomes, raw data, and CARD database files are also not published. This makes the work **not reproducible from this repo alone** — stated plainly so nobody is misled.
+
+**Download the trained model:** [Release v2.1](https://github.com/Alireza-Balaei/EcoliAMR-Net/releases/tag/v2.1) — asset `best_model.pt` (78.1 MB).
 
 | Item | Value |
 |---|---|
@@ -16,7 +20,7 @@ Per the owner's decision, **source code is not published** in this repository. R
 | Antibiotics | 22 (table below) |
 | Evaluation | Group split, **41 held-out samples per antibiotic** |
 | Best epoch | 18 (checkpoint metadata; best_val_loss 0.8708) |
-| Trained file | `best_model.pt`, 78.1 MB, MD5 `8057c11e...74a4` (see Model file) |
+| Trained file | `best_model.pt`, 78.1 MB, in Release v2.1 |
 
 ## What this is NOT
 - Not a diagnostic device; no regulatory clearance; no external validation.
@@ -25,7 +29,7 @@ Per the owner's decision, **source code is not published** in this repository. R
 - Not uniformly accurate: performance is **mixed**, and some headline accuracies hide failure on resistant isolates (see flags).
 
 ## Results (held-out, n = 41 per antibiotic)
-Verified against `per_antibiotic_metrics_v2_1.csv` / `final_results_v2_1.json` in the project Drive folder. VME = very major error (resistant called susceptible — the dangerous error). ME = major error (susceptible called resistant).
+VME = very major error (resistant called susceptible — the dangerous error). ME = major error (susceptible called resistant). Machine-readable: `results/per_antibiotic_metrics_v2_1.csv`.
 
 | Antibiotic | Accuracy | Balanced acc. | AUROC | VME % | ME % |
 |---|---:|---:|---:|---:|---:|
@@ -53,32 +57,29 @@ Verified against `per_antibiotic_metrics_v2_1.csv` / `final_results_v2_1.json` i
 | trimethoprim | 0.756 | 0.804 | 0.917 | 28.1 | 11.1 |
 
 ### Honest reading — read before quoting any number
-- **Best accuracy 0.854 (ertapenem) is misleading**: balanced accuracy is 0.473 (below chance) and **VME is 100%** — every resistant held-out isolate was called susceptible, on a very small resistant count. Do not present ertapenem as a success.
+- **Best accuracy 0.854 (ertapenem) is misleading**: balanced accuracy 0.473 (below chance) and **VME 100%** — every resistant held-out isolate was called susceptible, on a very small resistant count. Do not present ertapenem as a success.
 - **Best AUROC ~0.917 (trimethoprim)**, accuracy 0.756, balanced accuracy 0.804 — the most credible result, still n=41.
 - Weakest: cefuroxime 0.561 and ciprofloxacin 0.585 accuracy; at n=41 their confidence intervals include chance.
-- Several antibiotics have very few resistant held-out isolates, so VME/ME percentages swing wildly. Accuracy alone is the wrong headline under class imbalance; prefer balanced accuracy, MCC, AUROC, VME/ME.
 - Overall: **mixed, preliminary, internal-only** performance.
 
 ## Methods (as documented)
-Genome-derived features with CARD resistance-gene information; phenotypes/genomes from PATRIC/BV-BRC (owner-stated). Training produced checkpoints up to epoch 30, best at epoch 18. Evaluation used a group split intended to be leakage-free with 41 held-out samples per antibiotic. The exact grouping key, architecture, hyperparameters, and seeds are not published, so leakage-freedom cannot be independently verified from this repo — treat it as an owner claim, not a proven property. Known risks: clonal/near-duplicate genomes across splits, feature construction before splitting, and CARD-derived features correlating with labels.
+Genome-derived features with CARD resistance-gene information; phenotypes/genomes from PATRIC/BV-BRC (owner-stated). Best checkpoint at epoch 18. Evaluation used a group split intended to be leakage-free with 41 held-out samples per antibiotic. Exact grouping key, architecture, hyperparameters, and seeds are not published, so leakage-freedom cannot be independently verified from this repo.
 
 ## Model file
-`best_model.pt` (78.1 MB) is **not committed to git**: it exceeds GitHub's 25 MB web-upload limit and large binaries do not belong in a normal repo. It is kept in the project Google Drive folder: https://drive.google.com/drive/folders/1_4PGBfXFyGfB6f6vC2SiFF0Cb-l0C7Y9 (`checkpoints/best_model.pt`). Verify MD5 `8057c11e...74a4` after download.
+`best_model.pt` (78.1 MB) is published as a **GitHub Release v2.1 asset**: https://github.com/Alireza-Balaei/EcoliAMR-Net/releases/tag/v2.1
 
-**Security:** PyTorch `.pt` files are Python pickles and can execute code on load. Only load in a sandbox, preferably with `torch.load(..., weights_only=True)`, and only if you trust the source. Without the (unpublished) architecture code, the checkpoint alone may not be directly usable — another reason this release is documentation/results-first.
+**Security:** PyTorch `.pt` files are Python pickles and can execute code on load. Only load in a sandbox, preferably with `torch.load(..., weights_only=True)`. Without the (unpublished) architecture code, the checkpoint alone may not be directly usable.
 
 ## Repository contents
-- `README.md` — this file
-- `MODEL_CARD.md` — intended use, limitations, safety
-- `RESULTS.md` — detailed interpretation and caveats
-- `results/per_antibiotic_metrics_v2_1.csv` — per-antibiotic metrics
-- `config.json` — project configuration summary
-- `.gitignore` — excludes data, checkpoints, databases, secrets
+- `README.md`, `MODEL_CARD.md`, `RESULTS.md`
+- `results/per_antibiotic_metrics_v2_1.csv`
+- `config.json`, `.gitignore`, `assets/` (banner)
+- Release v2.1: `best_model.pt`
 
-Excluded on purpose: source code (owner decision), raw/processed data, CARD database files, cache, and model weights in git.
+Excluded on purpose: source code (owner decision), raw/processed data, CARD database files, cache.
 
 ## Citation
 Balaei, A. *EcoliAMR-Net: a genome-based AMR prediction model for Escherichia coli (research release).* GitHub: Alireza-Balaei/EcoliAMR-Net.
 
 ## License
-Documentation in this repo: MIT (see LICENSE note in MODEL_CARD.md). Underlying PATRIC/BV-BRC and CARD data remain under their own terms; they are not redistributed here.
+Documentation in this repo: MIT (see MODEL_CARD.md). Underlying PATRIC/BV-BRC and CARD data remain under their own terms; they are not redistributed here.
