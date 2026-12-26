@@ -4,6 +4,6 @@
   "num_genomes": 300,
   "antibiotics": ["ampicillin","aztreonam","cefazolin","cefepime","cefotaxime","cefoxitin","ceftazidime","ceftriaxone","cefuroxime","chloramphenicol","ciprofloxacin","doxycycline","ertapenem","gentamicin","imipenem","levofloxacin","meropenem","streptomycin","sulfamethoxazole","tetracycline","tobramycin","trimethoprim"],
   "evaluation": {"held_out_per_antibiotic": 41, "split": "group split (owner-stated leakage-free, unverified externally)"},
-  "trained_model": {"file": "best_model.pt", "size_mb": 78.1, "best_epoch": 18, "location": "Google Drive project folder, checkpoints/"},
-  "note": "Summary config for documentation; source code and raw data not published. Not for clinical use."
+  "trained_model": {"file": "best_model.pt", "size_mb": 78.1, "best_epoch": 18, "location": "GitHub Release v2.1"},
+  "note": "Summary config; source code and raw data not published. Not for clinical use."
 }
